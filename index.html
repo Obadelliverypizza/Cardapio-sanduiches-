@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BurgerMenu — Cardápio Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1c1917;
+            --bg-secondary: #292420;
+            --bg-tertiary: #44403c;
+            --text-primary: #fafaf9;
+            --text-secondary: #a8a29e;
+            --accent-primary: #f59e0b;
+            --accent-secondary: #fbbf24;
+            --accent-dark: #92400e;
+            --border-color: #57534e;
+            --border-light: #78716f;
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(28, 25, 23, 0.95) 0%, rgba(41, 36, 32, 0.9) 100%);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        /* Main content */
+        .main-content {
+            display: flex;
+            margin-top: 80px;
+            height: calc(100vh - 80px);
+            overflow: hidden;
+        }
+
+        .menu-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 24px;
+            background: var(--bg-primary);
+        }
+
+        .menu-section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .menu-section::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .menu-section::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .menu-section::-webkit-scrollbar-thumb:hover {
+            background: var(--border-light);
+        }
+
+        /* Category tabs */
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .category-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .category-tabs::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border: none;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .tab-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .tab-btn.active .tab-count {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--bg-primary);
+        }
+
+        .tab-btn:not(.active) .tab-count {
+            background: var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        /* Category header */
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .category-header h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+        }
+
+        .category-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Ingredients grid */
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .ingredient-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ingredient-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at top left, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .ingredient-card:hover {
+            border-color: var(--border-light);
+            background: var(--bg-tertiary);
+        }
+
+        .ingredient-card.selected {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(41, 36, 32, 0.8) 100%);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .ingredient-card.selected::before {
+            opacity: 1;
+        }
+
+        .ingredient-content {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .ingredient-emoji {
+            width: 44px;
+            height: 44px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .ingredient-card.selected .ingredient-emoji {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--accent-primary);
+        }
+
+        .ingredient-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ingredient-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .ingredient-card.selected .ingredient-name {
+            color: var(--accent-secondary);
+        }
+
+        .ingredient-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .ingredient-price {
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            margin-bottom: 8px;
+        }
+
+        .ingredient-card.selected .ingredient-price {
+            color: var(--accent-primary);
+        }
+
+        .ingredient-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+
+        .ingredient-card.selected .ingredient-checkbox {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        /* Order panel */
+        .order-panel {
+            width: 320px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+        }
+
+        .panel-badge {
+            font-size: 11px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        .orders-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .orders-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .orders-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .order-item {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .order-item:hover {
+            border-color: var(--border-light);
+        }
+
+        .order-item.active {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, var(--bg-tertiary) 100%);
+        }
+
+        .order-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .order-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .order-item.active .order-number {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .order-label {
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .order-item.active .order-label {
+            color: var(--accent-secondary);
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .order-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .order-btn:hover {
+            color: var(--accent-primary);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .order-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .order-total {
+            font-weight: 900;
+            color: var(--accent-primary);
+            font-size: 12px;
+        }
+
+        .add-order-btn {
+            margin: 8px;
+            padding: 12px;
+            border: 2px dashed var(--border-color);
+            background: transparent;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .add-order-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Panel footer */
+        .panel-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .total-section {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .total-label {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .total-label-main {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .total-label-sub {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .total-amount {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--accent-secondary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 10px;
+            color: var(--bg-primary);
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-checkout:hover:not(:disabled) {
+            background: var(--accent-secondary);
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-checkout:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-title h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-title p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .btn-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            border-radius: 6px;
+        }
+
+        .btn-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .receipt {
+            background: var(--bg-primary);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+
+        .receipt-header {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+            margin-bottom: 12px;
+        }
+
+        .receipt-title {
+            font-weight: 900;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .receipt-info {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .receipt-order {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .receipt-order:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .receipt-order-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .receipt-order-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .receipt-ingredient {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+
+        .receipt-ingredient-name {
+            flex: 1;
+        }
+
+        .receipt-ingredient-price {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .receipt-total-amount {
+            color: var(--accent-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .whatsapp-config {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .whatsapp-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .whatsapp-input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+        }
+
+        .whatsapp-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
+        }
+
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #22c55e;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #16a34a;
+            box-shadow: 0 6px 16px rgba(34, 197, 94, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .ingredients-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+
+            .order-panel {
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .main-content {
+                flex-direction: column;
+                margin-top: 80px;
+                height: calc(100vh - 80px);
+            }
+
+            .menu-section {
+                flex: 1;
+                padding: 20px 16px;
+            }
+
+            .order-panel {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                max-height: 40%;
+            }
+
+            .ingredients-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 12px;
+            }
+
+            .header {
+                height: 70px;
+                padding: 0 16px;
+            }
+
+            .header-title h1 {
+                font-size: 18px;
+            }
+
+            .header-title p {
+                font-size: 10px;
+            }
+
+            .modal-content {
+                max-width: 90vw;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ingredients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                height: 60px;
+            }
+
+            .header-left {
+                gap: 12px;
+            }
+
+            .logo {
+                width: 44px;
+                height: 44px;
+                font-size: 22px;
+            }
+
+            .header-title h1 {
+                font-size: 16px;
+            }
+
+            .header-right {
+                gap: 8px;
+            }
+
+            .btn-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .header,
+            .order-panel,
+            .modal-header,
+            .modal-footer {
+                display: none;
+            }
+
+            .receipt {
+                border: 1px solid black;
+                background: white;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ingredient-card {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">🍔</div>
+                <div class="header-title">
+                    <h1>BURGERMENU</h1>
+                    <p>Monte seu hambúrguer perfeito</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" id="btnAdmin" title="Configurar cardápio">⚙️</button>
+                <button class="btn-icon" id="btnNotes" title="Observações do pedido">📝</button>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Menu section -->
+            <div class="menu-section">
+                <!-- Category tabs -->
+                <div class="category-tabs" id="categoryTabs"></div>
+
+                <!-- Category header -->
+                <div class="category-header">
+                    <h2 id="categoryTitle">Pão</h2>
+                    <span class="category-desc" id="categoryDesc">4 opções disponíveis</span>
+                </div>
+
+                <!-- Ingredients grid -->
+                <div class="ingredients-grid" id="ingredientsGrid"></div>
+            </div>
+
+            <!-- Order panel -->
+            <div class="order-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        🛒 Meu Pedido
+                        <span class="panel-badge" id="orderCount">1 hambúrguer</span>
+                    </div>
+                </div>
+
+                <div class="orders-list" id="ordersList"></div>
+
+                <button class="add-order-btn" id="btnAddOrder">+ Adicionar hambúrguer</button>
+
+                <div class="panel-footer">
+                    <div class="total-section">
+                        <div class="total-label">
+                            <span class="total-label-main">Total Geral</span>
+                            <span class="total-label-sub" id="ingredientCount">0 ingredientes</span>
+                        </div>
+                        <div class="total-amount" id="totalAmount">R$ 0.00</div>
+                    </div>
+                    <button class="btn-checkout" id="btnCheckout">Finalizar Pedido →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div style="width: 32px; height: 32px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;">🔥</div>
+                    <div>
+                        <h2>Comprovante do Pedido</h2>
+                        <p id="receiptDate"></p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btnCloseModal">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="receiptContainer"></div>
+
+                <div class="whatsapp-config">
+                    <label class="whatsapp-label">📱 Número WhatsApp da Loja</label>
+                    <input type="text" class="whatsapp-input" id="whatsappInput" placeholder="5511999999999" value="5511999999999">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" id="btnSendWhatsApp">📲 Enviar pelo WhatsApp</button>
+                <div class="button-group">
+                    <button class="btn-secondary" id="btnDownloadImage">🖼️ Imagem</button>
+                    <button class="btn-secondary" id="btnDownloadText">📄 Texto</button>
+                    <button class="btn-secondary" id="btnNewOrder">🔄 Novo Pedido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div style="width: 32px; height: 32px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;">⚙️</div>
+                    <div>
+                        <h2>Configurações</h2>
+                        <p>Edite ingredientes e preços</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btnCloseAdmin">✕</button>
+            </div>
+
+            <div class="modal-body" id="adminBody"></div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btnResetAdmin">↻ Restaurar Padrão</button>
+                <button class="btn-primary" id="btnSaveAdmin">💾 Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // BURGER MENU — Vanilla JavaScript
+        // ============================================================
+
+        const CATEGORIES = [
+            { id: 'pao', label: 'Pão', emoji: '🍞' },
+            { id: 'carne', label: 'Carne', emoji: '🥩' },
+            { id: 'queijo', label: 'Queijo', emoji: '🧀' },
+            { id: 'vegetais', label: 'Vegetais', emoji: '🥬' },
+            { id: 'molhos', label: 'Molhos', emoji: '🫙' },
+            { id: 'extras', label: 'Extras', emoji: '✨' }
+        ];
+
+        const DEFAULT_INGREDIENTS = [
+            // Pão
+            { id: 'pao1', category: 'pao', name: 'Pão Brioche', emoji: '🍞', price: 5.00, description: 'Pão artesanal macio com manteiga' },
+            { id: 'pao2', category: 'pao', name: 'Pão Australiano', emoji: '🍞', price: 6.00, description: 'Pão escuro adocicado com gergelim' },
+            { id: 'pao3', category: 'pao', name: 'Pão Integral', emoji: '🌾', price: 5.50, description: 'Pão integral artesanal nutritivo' },
+            { id: 'pao4', category: 'pao', name: 'Pão Sem Glúten', emoji: '🌿', price: 7.00, description: 'Opção sem glúten para intolerantes' },
+
+            // Carne
+            { id: 'carne1', category: 'carne', name: 'Blend 180g', emoji: '🥩', price: 18.00, description: 'Blend especial da casa 180g' },
+            { id: 'carne2', category: 'carne', name: 'Smash 120g', emoji: '🥩', price: 14.00, description: 'Smash burger crocante 120g' },
+            { id: 'carne3', category: 'carne', name: 'Duplo Blend 360g', emoji: '🥩', price: 32.00, description: 'Dois blends de 180g empilhados' },
+            { id: 'carne4', category: 'carne', name: 'Frango Grelhado', emoji: '🍗', price: 16.00, description: 'Peito de frango grelhado temperado' },
+            { id: 'carne5', category: 'carne', name: 'Hambúrguer Veggie', emoji: '🌱', price: 17.00, description: 'Blend de grão-de-bico e legumes' },
+
+            // Queijo
+            { id: 'queijo1', category: 'queijo', name: 'Cheddar', emoji: '🧀', price: 3.00, description: 'Queijo cheddar derretido' },
+            { id: 'queijo2', category: 'queijo', name: 'Mozzarela', emoji: '🧀', price: 2.50, description: 'Mozzarela fresca cremosa' },
+            { id: 'queijo3', category: 'queijo', name: 'Gorgonzola', emoji: '🧀', price: 5.00, description: 'Queijo azul intenso' },
+            { id: 'queijo4', category: 'queijo', name: 'Prato', emoji: '🧀', price: 2.00, description: 'Queijo prato derretido' },
+
+            // Vegetais
+            { id: 'veg1', category: 'vegetais', name: 'Alface', emoji: '🥬', price: 1.50, description: 'Alface fresca crocante' },
+            { id: 'veg2', category: 'vegetais', name: 'Tomate', emoji: '🍅', price: 2.00, description: 'Tomate fresco fatiado' },
+            { id: 'veg3', category: 'vegetais', name: 'Cebola Roxa', emoji: '🧅', price: 1.50, description: 'Cebola roxa em rodelas' },
+            { id: 'veg4', category: 'vegetais', name: 'Picles', emoji: '🥒', price: 2.50, description: 'Picles caseiro crocante' },
+            { id: 'veg5', category: 'vegetais', name: 'Abacate', emoji: '🥑', price: 4.00, description: 'Abacate fresco cremoso' },
+
+            // Molhos
+            { id: 'molho1', category: 'molhos', name: 'Maionese Caseira', emoji: '🫙', price: 1.00, description: 'Maionese fresca caseira' },
+            { id: 'molho2', category: 'molhos', name: 'Barbecue', emoji: '🫙', price: 1.50, description: 'Molho barbecue defumado' },
+            { id: 'molho3', category: 'molhos', name: 'Sriracha', emoji: '🌶️', price: 2.00, description: 'Molho picante asiático' },
+            { id: 'molho4', category: 'molhos', name: 'Mostarda Dijon', emoji: '🫙', price: 1.50, description: 'Mostarda francesa sofisticada' },
+            { id: 'molho5', category: 'molhos', name: 'Aioli de Alho', emoji: '🧄', price: 2.50, description: 'Aioli cremoso com alho' },
+
+            // Extras
+            { id: 'extra1', category: 'extras', name: 'Bacon', emoji: '🥓', price: 4.00, description: 'Bacon crocante artesanal' },
+            { id: 'extra2', category: 'extras', name: 'Ovo Frito', emoji: '🍳', price: 3.00, description: 'Ovo frito na manteiga' },
+            { id: 'extra3', category: 'extras', name: 'Cebola Caramelizada', emoji: '🧅', price: 3.50, description: 'Cebola caramelizada suave' },
+            { id: 'extra4', category: 'extras', name: 'Cogumelo Salteado', emoji: '🍄', price: 3.00, description: 'Cogumelo paris salteado' },
+            { id: 'extra5', category: 'extras', name: 'Crispy de Batata', emoji: '🍟', price: 2.50, description: 'Palha de batata crocante' }
+        ];
+
+        // State management
+        let state = {
+            ingredients: [...DEFAULT_INGREDIENTS],
+            orders: [{ id: 'order1', label: 'Hambúrguer 1', selectedIngredients: {} }],
+            activeOrderId: 'order1',
+            activeCategory: 'pao',
+            whatsappNumber: '5511999999999'
+        };
+
+        // DOM Elements
+        const categoryTabs = document.getElementById('categoryTabs');
+        const ingredientsGrid = document.getElementById('ingredientsGrid');
+        const categoryTitle = document.getElementById('categoryTitle');
+        const categoryDesc = document.getElementById('categoryDesc');
+        const ordersList = document.getElementById('ordersList');
+        const orderCount = document.getElementById('orderCount');
+        const ingredientCount = document.getElementById('ingredientCount');
+        const totalAmount = document.getElementById('totalAmount');
+        const btnAddOrder = document.getElementById('btnAddOrder');
+        const btnCheckout = document.getElementById('btnCheckout');
+        const btnAdmin = document.getElementById('btnAdmin');
+        const btnNotes = document.getElementById('btnNotes');
+        const checkoutModal = document.getElementById('checkoutModal');
+        const adminModal = document.getElementById('adminModal');
+        const btnCloseModal = document.getElementById('btnCloseModal');
+        const btnCloseAdmin = document.getElementById('btnCloseAdmin');
+        const btnSendWhatsApp = document.getElementById('btnSendWhatsApp');
+        const btnDownloadImage = document.getElementById('btnDownloadImage');
+        const btnDownloadText = document.getElementById('btnDownloadText');
+        const btnNewOrder = document.getElementById('btnNewOrder');
+        const whatsappInput = document.getElementById('whatsappInput');
+        const receiptContainer = document.getElementById('receiptContainer');
+        const receiptDate = document.getElementById('receiptDate');
+        const btnResetAdmin = document.getElementById('btnResetAdmin');
+        const btnSaveAdmin = document.getElementById('btnSaveAdmin');
+        const adminBody = document.getElementById('adminBody');
+
+        // Utility: Generate unique ID
+        function generateId() {
+            return 'id_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Utility: Format currency
+        function formatCurrency(value) {
+            return 'R$ ' + value.toFixed(2).replace('.', ',');
+        }
+
+        // Get active order
+        function getActiveOrder() {
+            return state.orders.find(o => o.id === state.activeOrderId);
+        }
+
+        // Calculate order total
+        function calculateOrderTotal(order) {
+            return Object.values(order.selectedIngredients).reduce((sum, ing) => sum + ing.price, 0);
+        }
+
+        // Calculate total all orders
+        function calculateTotalAll() {
+            return state.orders.reduce((sum, order) => sum + calculateOrderTotal(order), 0);
+        }
+
+        // Count total ingredients
+        function countTotalIngredients() {
+            return state.orders.reduce((sum, order) => sum + Object.keys(order.selectedIngredients).length, 0);
+        }
+
+        // Render category tabs
+        function renderCategoryTabs() {
+            categoryTabs.innerHTML = CATEGORIES.map(cat => {
+                const count = state.ingredients.filter(i => i.category === cat.id).length;
+                return `
+                    <button class="tab-btn ${state.activeCategory === cat.id ? 'active' : ''}" data-category="${cat.id}">
+                        ${cat.emoji} ${cat.label}
+                        <span class="tab-count">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeCategory = btn.dataset.category;
+                    renderAll();
+                });
+            });
+        }
+
+        // Render ingredients
+        function renderIngredients() {
+            const activeOrder = getActiveOrder();
+            const filtered = state.ingredients.filter(i => i.category === state.activeCategory);
+            const catInfo = CATEGORIES.find(c => c.id === state.activeCategory);
+
+            categoryTitle.textContent = catInfo.label;
+            categoryDesc.textContent = `${filtered.length} opção${filtered.length !== 1 ? 's' : ''} disponível${filtered.length !== 1 ? 's' : ''}`;
+
+            ingredientsGrid.innerHTML = filtered.map(ing => {
+                const isSelected = activeOrder.selectedIngredients[ing.id];
+                return `
+                    <button class="ingredient-card ${isSelected ? 'selected' : ''}" data-ingredient-id="${ing.id}">
+                        <div class="ingredient-content">
+                            <div class="ingredient-emoji">${ing.emoji}</div>
+                            <div class="ingredient-info">
+                                <div class="ingredient-name">${ing.name}</div>
+                                <div class="ingredient-desc">${ing.description}</div>
+                                <div class="ingredient-price">+${formatCurrency(ing.price)}</div>
+                            </div>
+                            <div class="ingredient-checkbox">
+                                ${isSelected ? '✓' : ''}
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.ingredient-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const ingId = card.dataset.ingredientId;
+                    const ing = state.ingredients.find(i => i.id === ingId);
+                    const activeOrder = getActiveOrder();
+
+                    if (activeOrder.selectedIngredients[ingId]) {
+                        delete activeOrder.selectedIngredients[ingId];
+                    } else {
+                        activeOrder.selectedIngredients[ingId] = ing;
+                    }
+
+                    renderAll();
+                });
+            });
+        }
+
+        // Render orders
+        function renderOrders() {
+            const totalOrders = state.orders.length;
+            orderCount.textContent = `${totalOrders} hambúrguer${totalOrders !== 1 ? 'es' : ''}`;
+
+            ordersList.innerHTML = state.orders.map((order, idx) => {
+                const total = calculateOrderTotal(order);
+                const ingCount = Object.keys(order.selectedIngredients).length;
+                const isActive = order.id === state.activeOrderId;
+
+                return `
+                    <div class="order-item ${isActive ? 'active' : ''}" data-order-id="${order.id}">
+                        <div class="order-header">
+                            <div class="order-number">${idx + 1}</div>
+                            <div class="order-label">${order.label}</div>
+                            <div class="order-actions">
+                                <button class="order-btn btn-edit" title="Renomear">✎</button>
+                                <button class="order-btn btn-clear" title="Limpar">✕</button>
+                                ${totalOrders > 1 ? `<button class="order-btn btn-delete" title="Remover">🗑️</button>` : ''}
+                            </div>
+                        </div>
+                        <div class="order-summary">
+                            <span>${ingCount} ingrediente${ingCount !== 1 ? 's' : ''}</span>
+                            <span class="order-total">${formatCurrency(total)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Order item click
+            document.querySelectorAll('.order-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.closest('.order-btn')) {
+                        state.activeOrderId = item.dataset.orderId;
+                        renderAll();
+                    }
+                });
+
+                // Edit button
+                item.querySelector('.btn-edit')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const newLabel = prompt('Nome do hambúrguer:', state.orders.find(o => o.id === item.dataset.orderId).label);
+                    if (newLabel) {
+                        state.orders.find(o => o.id === item.dataset.orderId).label = newLabel;
+                        renderAll();
+                    }
+                });
+
+                // Clear button
+                item.querySelector('.btn-clear')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const order = state.orders.find(o => o.id === item.dataset.orderId);
+                    order.selectedIngredients = {};
+                    renderAll();
+                });
+
+                // Delete button
+                item.querySelector('.btn-delete')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.orders = state.orders.filter(o => o.id !== item.dataset.orderId);
+                    if (state.activeOrderId === item.dataset.orderId) {
+                        state.activeOrderId = state.orders[0].id;
+                    }
+                    renderAll();
+                });
+            });
+        }
+
+        // Update totals
+        function updateTotals() {
+            const total = calculateTotalAll();
+            const count = countTotalIngredients();
+            totalAmount.textContent = formatCurrency(total);
+            ingredientCount.textContent = `${count} ingrediente${count !== 1 ? 's' : ''}`;
+            btnCheckout.disabled = total === 0;
+        }
+
+        // Render all
+        function renderAll() {
+            renderCategoryTabs();
+            renderIngredients();
+            renderOrders();
+            updateTotals();
+        }
+
+        // Add order
+        btnAddOrder.addEventListener('click', () => {
+            const newOrder = {
+                id: generateId(),
+                label: `Hambúrguer ${state.orders.length + 1}`,
+                selectedIngredients: {}
+            };
+            state.orders.push(newOrder);
+            state.activeOrderId = newOrder.id;
+            renderAll();
+        });
+
+        // Checkout
+        btnCheckout.addEventListener('click', () => {
+            renderReceipt();
+            checkoutModal.classList.add('open');
+        });
+
+        // Close checkout modal
+        btnCloseModal.addEventListener('click', () => {
+            checkoutModal.classList.remove('open');
+        });
+
+        // Render receipt
+        function renderReceipt() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR');
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const orderCode = '#' + Math.floor(Math.random() * 9000 + 1000);
+
+            receiptDate.textContent = `${dateStr} às ${timeStr}`;
+
+            let html = `
+                <div class="receipt">
+                    <div class="receipt-header">
+                        <div class="receipt-title">🔥 BURGERMENU 🔥</div>
+                        <div class="receipt-info">Cardápio Digital</div>
+                        <div class="receipt-info">📅 ${dateStr} | 🕐 ${timeStr} | ${orderCode}</div>
+                    </div>
+            `;
+
+            state.orders.forEach((order, idx) => {
+                const ings = Object.values(order.selectedIngredients);
+                const total = calculateOrderTotal(order);
+
+                html += `
+                    <div class="receipt-order">
+                        <div class="receipt-order-header">
+                            <div class="receipt-order-num">${idx + 1}</div>
+                            <span>${order.label}</span>
+                        </div>
+                `;
+
+                if (ings.length === 0) {
+                    html += '<div class="receipt-ingredient" style="color: #a8a29e; font-style: italic;">Nenhum ingrediente</div>';
+                } else {
+                    ings.forEach(ing => {
+                        html += `
+                            <div class="receipt-ingredient">
+                                <span class="receipt-ingredient-name">${ing.emoji} ${ing.name}</span>
+                                <span class="receipt-ingredient-price">${formatCurrency(ing.price)}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += `
+                    <div style="display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #57534e; font-weight: 700; font-size: 12px;">
+                        <span>Subtotal:</span>
+                        <span style="color: #f59e0b; font-family: 'Courier New', monospace;">${formatCurrency(total)}</span>
+                    </div>
+                    </div>
+                `;
+            });
+
+            const totalAll = calculateTotalAll();
+            html += `
+                <div class="receipt-total">
+                    <span>TOTAL GERAL</span>
+                    <span class="receipt-total-amount">${formatCurrency(totalAll)}</span>
+                </div>
+                </div>
+            `;
+
+            receiptContainer.innerHTML = html;
+        }
+
+        // Build WhatsApp message
+        function buildWhatsAppMessage() {
+            let msg = '🔥 *BURGERMENU* 🔥\n';
+            msg += '📋 *Novo Pedido*\n';
+            msg += '─────────────────\n\n';
+
+            state.orders.forEach((order, idx) => {
+                msg += `*${idx + 1}. ${order.label}*\n`;
+                const ings = Object.values(order.selectedIngredients);
+
+                if (ings.length === 0) {
+                    msg += '   _(nenhum ingrediente)_\n';
+                } else {
+                    ings.forEach(ing => {
+                        msg += `   ${ing.emoji} ${ing.name} - ${formatCurrency(ing.price)}\n`;
+                    });
+                }
+
+                msg += `   *Subtotal: ${formatCurrency(calculateOrderTotal(order))}*\n\n`;
+            });
+
+            msg += '─────────────────\n';
+            msg += `*TOTAL: ${formatCurrency(calculateTotalAll())}*\n`;
+            msg += '─────────────────\n';
+            msg += `📅 ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+
+            return msg;
+        }
+
+        // Send WhatsApp
+        btnSendWhatsApp.addEventListener('click', () => {
+            const phone = whatsappInput.value.replace(/\D/g, '');
+            const msg = buildWhatsAppMessage();
+            const encoded = encodeURIComponent(msg);
+            window.open(`https://wa.me/${phone}?text=${encoded}`, '_blank');
+        });
+
+        // Download image
+        btnDownloadImage.addEventListener('click', async () => {
+            try {
+                const canvas = await html2canvas(receiptContainer.querySelector('.receipt'), {
+                    backgroundColor: '#1c1917',
+                    scale: 2
+                });
+                const url = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `comprovante-burgermenu-${Date.now()}.png`;
+                a.click();
+            } catch (e) {
+                alert('Erro ao gerar imagem. Tente novamente.');
+            }
+        });
+
+        // Download text
+        btnDownloadText.addEventListener('click', () => {
+            const msg = buildWhatsAppMessage();
+            const blob = new Blob([msg], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pedido-burgermenu-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // New order
+        btnNewOrder.addEventListener('click', () => {
+            state.orders = [{ id: generateId(), label: 'Hambúrguer 1', selectedIngredients: {} }];
+            state.activeOrderId = state.orders[0].id;
+            checkoutModal.classList.remove('open');
+            renderAll();
+        });
+
+        // Admin modal
+        btnAdmin.addEventListener('click', () => {
+            renderAdminModal();
+            adminModal.classList.add('open');
+        });
+
+        btnCloseAdmin.addEventListener('click', () => {
+            adminModal.classList.remove('open');
+        });
+
+        // Render admin modal
+        function renderAdminModal() {
+            let html = '<div style="display: flex; flex-direction: column; gap: 16px;">';
+
+            // WhatsApp config
+            html += `
+                <div style="background: #44403c; border: 1px solid #57534e; border-radius: 8px; padding: 12px;">
+                    <label style="font-size: 10px; color: #a8a29e; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px;">📱 Número WhatsApp</label>
+                    <input type="text" id="adminWhatsapp" value="${state.whatsappNumber}" placeholder="5511999999999" style="width: 100%; background: #1c1917; border: 1px solid #57534e; color: #fafaf9; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-family: 'Courier New', monospace;">
+                </div>
+            `;
+
+            // Category tabs
+            html += '<div style="display: flex; gap: 8px; flex-wrap: wrap;">';
+            CATEGORIES.forEach(cat => {
+                html += `<button class="tab-btn admin-tab" data-category="${cat.id}" style="flex: 1; min-width: 100px;">${cat.emoji} ${cat.label}</button>`;
+            });
+            html += '</div>';
+
+            // Ingredients list
+            html += '<div id="adminIngredientsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;"></div>';
+
+            html += '</div>';
+            adminBody.innerHTML = html;
+
+            // Category tabs
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderAdminIngredients(btn.dataset.category);
+                });
+            });
+
+            // Default to first category
+            document.querySelector('.admin-tab').classList.add('active');
+            renderAdminIngredients('pao');
+        }
+
+        // Render admin ingredients
+        function renderAdminIngredients(category) {
+            const filtered = state.ingredients.filter(i => i.category === category);
+            const list = document.getElementById('adminIngredientsList');
+
+            list.innerHTML = filtered.map(ing => `
+                <div style="display: flex; gap: 8px; background: #44403c; border: 1px solid #57534e; border-radius: 8px; padding: 8px; align-items: center;">
+                    <input type="text" value="${ing.emoji}" maxlength="2" style="width: 40px; background: #292420; border: 1px solid #57534e; color: #fafaf9; padding: 6px; border-radius: 4px; text-align: center; font-size: 14px;" data-ing-id="${ing.id}" data-field="emoji">
+                    <input type="text" value="${ing.name}" style="flex: 1; background: #292420; border: 1px solid #57534e; color: #fafaf9; padding: 6px 8px; border-radius: 4px; font-size: 12px;" data-ing-id="${ing.id}" data-field="name">
+                    <div style="display: flex; gap: 4px; background: #292420; border: 1px solid #57534e; border-radius: 4px; padding: 6px 8px; align-items: center;">
+                        <span style="color: #a8a29e; font-size: 11px;">R$</span>
+                        <input type="number" value="${ing.price}" min="0" step="0.5" style="width: 50px; background: transparent; border: none; color: #f59e0b; font-weight: 700; font-size: 12px; outline: none;" data-ing-id="${ing.id}" data-field="price">
+                    </div>
+                    <button style="width: 32px; height: 32px; background: transparent; border: none; color: #a8a29e; cursor: pointer; font-size: 14px;" data-ing-id="${ing.id}" class="btn-delete-ing">🗑️</button>
+                </div>
+            `).join('');
+
+            // Update inputs
+            list.querySelectorAll('input').forEach(input => {
+                input.addEventListener('change', () => {
+                    const ingId = input.dataset.ingId;
+                    const field = input.dataset.field;
+                    const ing = state.ingredients.find(i => i.id === ingId);
+                    if (field === 'price') {
+                        ing[field] = parseFloat(input.value) || 0;
+                    } else {
+                        ing[field] = input.value;
+                    }
+                });
+            });
+
+            // Delete buttons
+            list.querySelectorAll('.btn-delete-ing').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ingId = btn.dataset.ingId;
+                    state.ingredients = state.ingredients.filter(i => i.id !== ingId);
+                    renderAdminIngredients(category);
+                });
+            });
+        }
+
+        // Save admin
+        btnSaveAdmin.addEventListener('click', () => {
+            const phone = document.getElementById('adminWhatsapp').value;
+            state.whatsappNumber = phone.replace(/\D/g, '');
+            whatsappInput.value = state.whatsappNumber;
+            adminModal.classList.remove('open');
+            renderAll();
+        });
+
+        // Reset admin
+        btnResetAdmin.addEventListener('click', () => {
+            if (confirm('Restaurar todos os ingredientes e preços para o padrão?')) {
+                state.ingredients = [...DEFAULT_INGREDIENTS];
+                renderAdminModal();
+            }
+        });
+
+        // Initial render
+        renderAll();
+
+        // Close modals on background click
+        checkoutModal.addEventListener('click', (e) => {
+            if (e.target === checkoutModal) checkoutModal.classList.remove('open');
+        });
+
+        adminModal.addEventListener('click', (e) => {
+            if (e.target === adminModal) adminModal.classList.remove('open');
+        });
+
+        // Load html2canvas from CDN
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>
